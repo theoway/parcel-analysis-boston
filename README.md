@@ -47,6 +47,31 @@ python src/run_scoring.py --dedupe
 
 `pip install` of `postal` needs libpostal. Address checks fall back to the local normalizer when that library is missing. Docker is the path that includes libpostal.
 
+## Testing
+
+Tests live in `tests/` and use the standard-library `unittest` runner. They load `config/settings.yml` and exercise qualification, tier rules, address checks, owner enrichment, dedupe, and both CLIs. HTTP calls to the Boston feature services are stubbed, so the suite does not need a network connection or Docker.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt   # postal may fail without system libpostal
+export PYTHONPATH=src
+python -m unittest discover -s tests -v
+```
+
+Address checks use the local normalizer when libpostal is not installed — the same fallback a local scoring run uses.
+
+What the suite covers:
+
+- Lane qualification from `settings.yml` (inclusions, the 3F-D-2000 lot minimum, the East Boston vacant toggle, large-lot and mixed-use lanes)
+- Tier order: start at B, promote, trust bump, hold bump, A-gate, then demotions
+- Absentee and adjacent-lot address matching
+- Owner-type keywords, and current-owner cache / fetch parsing
+- CSV outputs, client delivery columns, and `--dedupe`
+- `run_scoring.py` and `compare_runs.py` argument handling
+- An offline pass over `data/01_mock_parcels_residential_100.json`, with zoning and owner names supplied in the test so ArcGIS is not called
+
+A failing test names the rule it expected (`QUAL`, `PROMOTE_A`, `A_GATE`, `DEMOTE_C`, and so on). Change `config/settings.yml` when the policy changed. Change the assertion when the code is wrong.
+
 ## How to run
 
 Each run writes `outputs/<run_id>/`. The run id is the local timestamp `YYYY-MM-DD_HHMMSS`. Use that folder name in later commands.
@@ -162,6 +187,7 @@ src/owners.py            # OwnerEnricher
 src/address_normalize.py
 src/compare_runs.py
 data/01_mock_parcels_residential_100.json
+tests/                   # unittest suite; no network
 outputs/                 # empty until a run
 docs/
 ```
