@@ -38,8 +38,8 @@ def main() -> None:
     ap.add_argument("--new", required=True, help="New run folder")
     ap.add_argument(
         "--parcels",
-        default="0703100000,1303005000,1303000000",
-        help="Comma-separated parcel ids to spotlight",
+        default="",
+        help="Comma-separated parcel ids to spotlight (optional)",
     )
     ap.add_argument("--out", default="", help="Optional JSON output path")
     args = ap.parse_args()
