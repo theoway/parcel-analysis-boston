@@ -1,0 +1,10 @@
+purpose,field,source,approved,notes_review
+owner name,OWNER,Assessor FY26 parcel join,,truncated single line; prefer current_owners enrichment
+owner name (full),owner_name,properties_boston_gov FeatureServer/7 current_owners,,multi-row seqno lines joined for classification
+assessed value,TOTAL_VALUE,Assessor FY26,,
+lot size,LAND_SF,Assessor FY26,,
+building size,GROSS_AREA,Assessor FY26,,
+property address,"FULL_ADDRESS, ST_NUM, ST_NAME",Assessor FY26,,
+mailing street,MAIL_STREET_ADDRESS,Assessor FY26,,
+last sale,"latest_sales_date, latest_sales_price",Tyler FeatureServer/11,,
+verified zoning,Zoning_Subdistrict,Boston Plans spatial join,,

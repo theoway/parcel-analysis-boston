@@ -1,0 +1,9 @@
+case,proposed_treatment,approved,notes_review
+SMITH JOHN JT,Individual,,
+SMITH JOHN ETAL,Individual,,
+C/O on mailing address only,ignore for owner type; use OWNER field,,
+Family LLC holding co,Investor,,
+BOSTON REAL ESTATE DEVELOPMENT LLC,Investor,,
+16 RICHMERE REALTY TRUST,Trust-Estate,,
+MADISON SCHOOLHOUSE LLC,Investor (not Institutional),,
+Phone/utility in owner name,Institutional if keyword hit,,

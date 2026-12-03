@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Bulk local downloads stay out of git. The dev mock fixture is tracked.
+data/*
+!data/01_mock_parcels_residential_100.json
+
+# Run outputs (large). Empty folder markers are tracked.
+outputs/*
+!outputs/.gitkeep
+!outputs/_history/
+outputs/_history/*
+!outputs/_history/.gitkeep
+
+# OS / IDE / agent metadata
+.DS_Store
+.env
+.idea/
+.vscode/
+.cursor/
+.agents/
+.cursorrules
+AGENTS.md

@@ -1,0 +1,12 @@
+item_id,topic,decision,approved,notes_review
+C1,3F-* vs MFR,"Fold all 3F-* into MFR except 3F-D-2000 / 3F-D_2000; folded 3F-* same LU as MFR incl. THREE-FAM DWELLING (6 Jul)",approved,,
+C2,Subdistrict inventory,Confirmed correct,,
+C3,Non-market assessed value,TOTAL_VALUE,,
+C4,Positive signal,Defaults approved (see tier_rules.csv positive_signal rows),,
+C5,S-zone,Drop lane; NS/N2/NI/OS-S not Squares + Streets,,
+C6,MFR 6000+ for Tier A,MFR + MFR/LS + folded 3F-* zoning,,
+C7,Null sale date,No 20-year hold bump,,
+C8,R3 / RH,Ignore R3; do not map RH to R3,,
+C9,EBR-3 / EBR-4 vacant toggle,OFF pending client confirm; set EB_ALLOW_VACANT=false (structures only),approved,12 Jul
+C10,A-GATE,Clean absentee hard precondition for Tier A; after bumps if tier=A and not clean absentee cap at B; owner-occupied never Tier A,approved,12 Jul
+C11,Zone inclusions (Jack Aug 2026),"Keep R1 lane (zone R1 only); omit all 1F-* from allowlists; omit 2F-5000; config/settings.yml is single SoT via inclusions",approved,Aug 2026

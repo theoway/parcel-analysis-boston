@@ -1,0 +1,5 @@
+PyYAML>=6.0
+shapely>=2.0
+# postal (pypostal) requires system libpostal; provided by Docker image.
+# Do not rely on pip-only install on bare macOS without brew libpostal.
+postal>=1.1.10

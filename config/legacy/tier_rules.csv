@@ -1,0 +1,17 @@
+category,rule_id,action,condition,output_note,approved,notes_review
+step,START,tier = B,qualifying parcel,,,
+step,PROMOTE_A,tier = A,ALL: (lot>=8000 OR ratio>=4 structures only OR MFR-family lot>=6000) AND clean absentee AND owner Individual or Trust-Estate,,,
+step,TRUST_BUMP,tier +1,owner Trust-Estate (C to B; B to A),,,
+step,HOLD_BUMP,tier +1,hold >=20 years; no bump if sale date null,,,
+step,A_GATE,if tier=A and NOT clean absentee then tier=B,clean absentee is hard precondition for Tier A; bumps may lift C->B but owner-occupied never finishes above B,owner-occupied never Tier A,approved,Jack 12 Jul
+step,DEMOTE_C,tier = C FINAL,ANY demote flag; demotes win; always log demote reason in tier notes,,,
+demote,SMALL_LOT,tier = C final,LAND_SF < 4000,except EBR-3 and EBR-4,,
+demote,ADJACENT_LOT,tier = C final,mail on same street within +/-10 house numbers,adjacent-lot owner,,
+demote,RECENT_INVESTOR,tier = C final,owner Investor AND sale within 24 months,recent investor purchase,,
+demote,MIXED_USE,tier = C final,LU_DESC is RES /COMMERCIAL USE or MULTIPLE BLDGS/1 LOT,,,
+demote,NON_MARKET_NO_SIGNAL,tier = C final,non-market sale AND no positive signal,non-market transfer,,
+exception,SMALL_LOT_EB,exempt from SMALL_LOT,zoning EBR-3 or EBR-4,,,
+positive_signal,SIZE_RATIO,blocks non-market demote,promote-to-A size/ratio/MFR-6k condition met,,,
+positive_signal,TRUST_ESTATE,blocks non-market demote,owner type Trust-Estate,,,
+positive_signal,LONG_HOLD,blocks non-market demote,hold >= 20 years,,,
+positive_signal,CLEAN_ABSENTEE,blocks non-market demote,clean absentee AND owner Individual or Trust-Estate,,,

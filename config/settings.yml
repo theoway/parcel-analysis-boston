@@ -1,0 +1,382 @@
+# boston-parcel-analysis — SINGLE SOURCE OF TRUTH for the entire pipeline
+# Edit this file before a run. Do not edit Python for policy / lookup changes.
+# Runtime lookups (owner keywords, address suffixes, use labels, LU exclusions)
+# live under `lookups:` below — former CSVs are archived in config/legacy/.
+
+toggles:
+  eb_allow_vacant: false
+
+thresholds:
+  promote_lot_sf: 8000
+  promote_mfr_lot_sf: 6000
+  promote_ratio: 4.0
+  demote_small_lot_sf: 4000
+  large_lot_sf: 10000
+  f3d2000_min_lot_sf: 4000
+  hold_bump_years: 20
+  investor_recent_months: 24
+  non_market_price_max: 1000
+  non_market_assessed_pct: 0.25
+  adjacent_house_number_delta: 10
+  reference_year: 2026
+
+targets:
+  cities:
+    - DORCHESTER
+    - ROXBURY
+    - MATTAPAN
+    - ROSLINDALE
+    - HYDE PARK
+    - EAST BOSTON
+
+# Only zones / LUs listed under a lane can qualify (inclusion allowlists).
+# Jack 2026-08: omit all 1F-* (keep R1); omit 2F-5000.
+qualification:
+  vacant_lu:
+    - RESIDENTIAL LAND
+    - "RES LAND (Secondary)"
+  mixed_use_lu:
+    - "RES /COMMERCIAL USE"
+    - "MULTIPLE BLDGS/1 LOT"
+  lanes:
+    R1:
+      zones:
+        - R1
+        # 1F-* intentionally omitted (Jack: drop 1F zones, keep R1)
+      lu_desc:
+        - RESIDENTIAL LAND
+        - "RES LAND (Secondary)"
+        - SINGLE FAM DWELLING
+    R2:
+      zones:
+        - R2
+        - "2F"
+        - "2F-3000"
+        - "2F-4000"
+        - "2F-6000"
+        - "2F-7000"
+        # "2F-5000" intentionally omitted
+      lu_desc:
+        - RESIDENTIAL LAND
+        - "RES LAND (Secondary)"
+        - SINGLE FAM DWELLING
+        - TWO-FAM DWELLING
+    MFR:
+      zones:
+        - MFR
+        - MFR/LS
+        - "3F-4000"
+        - "3F-5000"
+        - "3F-6000"
+        - "3F-7000"
+        - "3F-D-3000"
+        - "3F-D-4000"
+      lu_desc:
+        - RESIDENTIAL LAND
+        - "RES LAND (Secondary)"
+        - SINGLE FAM DWELLING
+        - TWO-FAM DWELLING
+        - THREE-FAM DWELLING
+    3F-D-2000:
+      zones:
+        - "3F-D-2000"
+        - "3F-D_2000"
+      lu_desc:
+        - RESIDENTIAL LAND
+        - "RES LAND (Secondary)"
+        - SINGLE FAM DWELLING
+        - TWO-FAM DWELLING
+        - THREE-FAM DWELLING
+      # min lot enforced via thresholds.f3d2000_min_lot_sf
+    EB3_EB4:
+      zones:
+        - EBR-3
+        - EBR-4
+      lu_desc:
+        - SINGLE FAM DWELLING
+        - TWO-FAM DWELLING
+        - RESIDENTIAL LAND
+        - "RES LAND (Secondary)"
+      # vacant LU skipped when toggles.eb_allow_vacant is false
+    LARGE_LOT:
+      # zones that may use LARGE_LOT when LAND_SF > large_lot_sf (no R1 / 1F-* / 2F-5000)
+      zones:
+        - R2
+        - "2F"
+        - "2F-3000"
+        - "2F-4000"
+        - "2F-6000"
+        - "2F-7000"
+        - MFR
+        - MFR/LS
+        - "3F-4000"
+        - "3F-5000"
+        - "3F-6000"
+        - "3F-7000"
+        - "3F-D-3000"
+        - "3F-D-4000"
+        - "3F-D-2000"
+        - "3F-D_2000"
+      lu_desc: []  # any LU already matched by a structural lane below
+    MIXED_USE:
+      # zone must also appear on a structural lane (R1/R2/MFR/3F-D-2000/EB3_EB4)
+      zones: []  # derived at runtime from structural lanes
+      lu_desc:
+        - "RES /COMMERCIAL USE"
+        - "MULTIPLE BLDGS/1 LOT"
+
+paths:
+  data_dir: data
+  outputs_dir: outputs
+  config_dir: config
+
+lookups:
+  owner_keywords:
+  - owner_type: Institutional
+    keyword: CITY OF BOSTON
+    match_type: contains
+  - owner_type: Institutional
+    keyword: COMMONWEALTH OF MASS
+    match_type: contains
+  - owner_type: Institutional
+    keyword: COMMONWEALTH OF MASSACHUSETTS
+    match_type: contains
+  - owner_type: Institutional
+    keyword: U.S. GOVERNMENT
+    match_type: contains
+  - owner_type: Institutional
+    keyword: UNITED STATES
+    match_type: contains
+  - owner_type: Institutional
+    keyword: BOSTON HOUSING AUTHORITY
+    match_type: contains
+  - owner_type: Institutional
+    keyword: BOS HOUSING AUTHOR
+    match_type: contains
+  - owner_type: Institutional
+    keyword: BOST REDEVELOP AUTH
+    match_type: contains
+  - owner_type: Institutional
+    keyword: METROPOLITAN DIST
+    match_type: contains
+  - owner_type: Institutional
+    keyword: MASSACHUSETTS TURNPIKE
+    match_type: contains
+  - owner_type: Institutional
+    keyword: MASSPORT
+    match_type: contains
+  - owner_type: Institutional
+    keyword: MBTA
+    match_type: contains
+  - owner_type: Institutional
+    keyword: CHURCH
+    match_type: contains
+  - owner_type: Institutional
+    keyword: SYNAGOGUE
+    match_type: contains
+  - owner_type: Institutional
+    keyword: PARISH
+    match_type: contains
+  - owner_type: Institutional
+    keyword: DIOCESE
+    match_type: contains
+  - owner_type: Institutional
+    keyword: ARCHDIOCESE
+    match_type: contains
+  - owner_type: Institutional
+    keyword: TEMPLE
+    match_type: contains
+  - owner_type: Institutional
+    keyword: MOSQUE
+    match_type: contains
+  - owner_type: Institutional
+    keyword: UTILITY
+    match_type: contains
+  - owner_type: Institutional
+    keyword: ELECTRIC
+    match_type: contains
+  - owner_type: Institutional
+    keyword: GAS COMPANY
+    match_type: contains
+  - owner_type: Institutional
+    keyword: VERIZON
+    match_type: contains
+  - owner_type: Institutional
+    keyword: AT&T
+    match_type: contains
+  - owner_type: Institutional
+    keyword: COMCAST
+    match_type: contains
+  - owner_type: Institutional
+    keyword: NSTAR
+    match_type: contains
+  - owner_type: Institutional
+    keyword: NATIONAL GRID
+    match_type: contains
+  - owner_type: Institutional
+    keyword: AUTHORITY
+    match_type: contains
+  - owner_type: Institutional
+    keyword: COMMISSION
+    match_type: contains
+  - owner_type: Institutional
+    keyword: DEPARTMENT OF
+    match_type: contains
+  - owner_type: Trust-Estate
+    keyword: TRUST
+    match_type: contains
+  - owner_type: Trust-Estate
+    keyword: TRUSTEE
+    match_type: contains
+  - owner_type: Trust-Estate
+    keyword: ESTATE
+    match_type: contains
+  - owner_type: Trust-Estate
+    keyword: REVOCABLE
+    match_type: contains
+  - owner_type: Trust-Estate
+    keyword: IRREVOCABLE
+    match_type: contains
+  - owner_type: Trust-Estate
+    keyword: LIVING TRUST
+    match_type: contains
+  - owner_type: Trust-Estate
+    keyword: FAMILY TRUST
+    match_type: contains
+  - owner_type: Trust-Estate
+    keyword: REALTY TRUST
+    match_type: contains
+  - owner_type: Trust-Estate
+    keyword: NOMINEE TRUST
+    match_type: contains
+  - owner_type: Investor
+    keyword: LLC
+    match_type: contains
+  - owner_type: Investor
+    keyword: L.L.C.
+    match_type: contains
+  - owner_type: Investor
+    keyword: LLP
+    match_type: contains
+  - owner_type: Investor
+    keyword: LP
+    match_type: word
+  - owner_type: Investor
+    keyword: L P
+    match_type: contains
+  - owner_type: Investor
+    keyword: INC
+    match_type: word
+  - owner_type: Investor
+    keyword: INCORPORATED
+    match_type: contains
+  - owner_type: Investor
+    keyword: CORP
+    match_type: contains
+  - owner_type: Investor
+    keyword: CORPORATION
+    match_type: contains
+  - owner_type: Investor
+    keyword: COMPANY
+    match_type: contains
+  - owner_type: Investor
+    keyword: CO
+    match_type: word
+  - owner_type: Investor
+    keyword: REALTY
+    match_type: contains
+  - owner_type: Investor
+    keyword: REAL ESTATE
+    match_type: contains
+  - owner_type: Investor
+    keyword: INVESTMENT
+    match_type: contains
+  - owner_type: Investor
+    keyword: INVESTMENTS
+    match_type: contains
+  - owner_type: Investor
+    keyword: HOLDINGS
+    match_type: contains
+  - owner_type: Investor
+    keyword: PARTNERS
+    match_type: contains
+  - owner_type: Investor
+    keyword: PARTNERSHIP
+    match_type: contains
+  - owner_type: Investor
+    keyword: PROPERTIES
+    match_type: contains
+  - owner_type: Investor
+    keyword: PROPERTY
+    match_type: contains
+  - owner_type: Investor
+    keyword: DEVELOPMENT
+    match_type: contains
+  - owner_type: Investor
+    keyword: DEVELOPERS
+    match_type: contains
+  - owner_type: Investor
+    keyword: ACQUISITION
+    match_type: contains
+  - owner_type: Investor
+    keyword: CAPITAL
+    match_type: contains
+  - owner_type: Investor
+    keyword: VENTURES
+    match_type: contains
+  - owner_type: Investor
+    keyword: GROUP
+    match_type: contains
+  address_suffixes:
+  - canonical: RD
+    aliases:
+    - ROAD
+  - canonical: ST
+    aliases:
+    - STREET
+  - canonical: AVE
+    aliases:
+    - AVENUE
+    - AV
+  - canonical: BLVD
+    aliases:
+    - BOULEVARD
+    - BL
+  - canonical: CIR
+    aliases:
+    - CIRCLE
+    - CI
+  - canonical: CT
+    aliases:
+    - COURT
+  - canonical: DR
+    aliases:
+    - DRIVE
+  - canonical: LN
+    aliases:
+    - LANE
+  - canonical: PKWY
+    aliases:
+    - PARKWAY
+  - canonical: PK
+    aliases:
+    - PARK
+  - canonical: PL
+    aliases:
+    - PLACE
+  - canonical: TER
+    aliases:
+    - TERRACE
+  - canonical: TE
+    aliases:
+    - TERRACE
+  current_use_labels:
+    RESIDENTIAL LAND: Vacant land
+    RES LAND (Secondary): Vacant land
+    SINGLE FAM DWELLING: Single-family
+    TWO-FAM DWELLING: Two-family
+    THREE-FAM DWELLING: Three-family
+  global_lu_exclusions:
+  - RES LAND (Unusable)
+  - COMMERCIAL LAND
+  - INDUSTRIAL LAND

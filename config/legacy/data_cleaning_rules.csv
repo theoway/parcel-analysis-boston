@@ -1,0 +1,3 @@
+rule_id,field,display_format,example,approved,notes_review
+BULK_SALE,Last Sale Price,"combined: $X (N parcels)","combined: $1,325,000 (2 parcels)",,
+RATIO_VACANT,Lot-to-Building Ratio,blank when vacant LU_DESC or GROSS_AREA missing/zero,,,

@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    volumes:
+      - ./config:/app/config
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./docs:/app/docs
+      - ./src:/app/src
+    working_dir: /app
+    environment:
+      - PYTHONPATH=/app/src
+      - LIBPOSTAL_DATA_DIR=/postal-data
+    # ArcGIS owner enrichment / downloads need network
+    network_mode: bridge
